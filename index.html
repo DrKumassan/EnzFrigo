@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enzo — Portfolio frigo</title>
+<meta name="description" content="Portfolio d'Enzo : développeur front-end & IA. Ouvre le frigo, les projets sont sur les étagères.">
+<style>
+  :root{
+    --ink:#1c2430; --paper:#fffdf4; --cold:#dff2fb; --cold2:#bfe6f7;
+    --accent:#e4572e; --yellow:#ffd94d; --pink:#ff8fab; --green:#7bc47f; --blue:#4da3ff;
+    --shadow:0 18px 40px rgba(20,30,45,.28);
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif; color:var(--ink);
+    min-height:100dvh; overflow-x:hidden;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 40%),
+      repeating-linear-gradient(0deg,#e8eef2 0 46px,#dbe4ea 46px 48px),
+      repeating-linear-gradient(90deg,#e8eef2 0 46px,#dbe4ea 46px 48px),
+      #e8eef2;
+  }
+  .floor{position:fixed; left:0; right:0; bottom:0; height:14dvh; z-index:0;
+    background:linear-gradient(180deg,#c9b8a3,#a98f72); border-top:4px solid #8f755a}
+  main{position:relative; z-index:1; min-height:100dvh; display:flex; align-items:center;
+    justify-content:center; gap:clamp(16px,4vw,56px); padding:20px 16px 12dvh; flex-wrap:wrap}
+
+  /* ---------- panneau texte ---------- */
+  .panel{max-width:340px}
+  .panel h1{font-size:clamp(2rem,5vw,3.2rem); line-height:1.02; letter-spacing:-.02em}
+  .panel h1 span{color:var(--accent)}
+  .panel p{margin-top:12px; font-size:1.02rem; line-height:1.5; color:#3c4756}
+  .panel .hint{margin-top:14px; font-weight:700; color:var(--ink)}
+  .controls{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .controls button,.controls a{
+    font:inherit; font-weight:700; font-size:.92rem; cursor:pointer; text-decoration:none;
+    color:var(--ink); background:var(--paper); border:2px solid var(--ink); border-radius:999px;
+    padding:8px 14px; box-shadow:3px 3px 0 var(--ink); transition:transform .12s, box-shadow .12s}
+  .controls button:hover,.controls a:hover{transform:translate(-1px,-1px); box-shadow:4px 4px 0 var(--ink)}
+  .controls button:active,.controls a:active{transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink)}
+  .controls .primary{background:var(--yellow)}
+
+  /* ---------- frigo ---------- */
+  .fridge-wrap{perspective:1400px}
+  .fridge{
+    position:relative; width:min(430px,92vw); height:min(76dvh,700px); min-height:520px;
+    border-radius:26px 26px 18px 18px; box-shadow:var(--shadow);
+    background:linear-gradient(100deg,#9aa4ad,#c7ced4 18%,#aeb7bf 45%,#d3dade 70%,#98a2ab);
+  }
+  .fridge::after{content:""; position:absolute; left:8%; right:8%; bottom:-14px; height:14px;
+    background:radial-gradient(50% 100% at 50% 0, rgba(0,0,0,.35), transparent 70%)}
+
+  /* intérieur */
+  .cavity{position:absolute; inset:10px; border-radius:18px; overflow:hidden;
+    background:linear-gradient(180deg,#eaf7fd,#cfeefb 55%,#b9e2f4);
+    box-shadow:inset 0 0 0 3px rgba(120,170,200,.5), inset 0 18px 30px rgba(90,150,190,.35)}
+  .cavity .light{position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:70%; height:46%; pointer-events:none; opacity:0; transition:opacity .5s;
+    background:radial-gradient(50% 60% at 50% 0, rgba(255,255,255,.95), transparent 70%)}
+  .fridge.open-main .light,.fridge.open-freezer .light{opacity:1}
+  .vapor{position:absolute; left:6%; right:6%; top:30%; height:60px; pointer-events:none; opacity:0;
+    background:radial-gradient(40% 100% at 30% 50%, rgba(255,255,255,.8), transparent 70%),
+               radial-gradient(40% 100% at 70% 50%, rgba(255,255,255,.7), transparent 70%);
+    filter:blur(6px)}
+  .fridge.open-main .vapor{animation:vapor 1.6s ease-out}
+  @keyframes vapor{0%{opacity:0; transform:translateY(-8px)}30%{opacity:.9}100%{opacity:0; transform:translateY(26px)}}
+
+  .freezer-inside{position:absolute; top:0; left:0; right:0; height:27%; padding:14px 16px;
+    border-bottom:6px solid rgba(140,190,220,.65)}
+  .freezer-inside h2{font-size:.8rem; letter-spacing:.22em; color:#2c6e91}
+  .freezer-inside p{margin-top:6px; font-size:.92rem; line-height:1.45}
+  .freezer-inside ul{list-style:none; margin-top:8px; display:flex; flex-wrap:wrap; gap:6px}
+  .freezer-inside li{background:rgba(255,255,255,.75); border:1.5px solid #8fc3dd;
+    border-radius:999px; padding:3px 10px; font-size:.8rem; font-weight:600}
+
+  .main-inside{position:absolute; top:27%; left:0; right:0; bottom:0; padding:12px 14px 10px;
+    display:flex; flex-direction:column}
+  .main-inside h2{font-size:.8rem; letter-spacing:.22em; color:#2c6e91; margin-bottom:8px}
+  .shelf{display:flex; gap:10px; align-items:flex-end; padding:0 4px 8px; margin-bottom:10px;
+    border-bottom:5px solid rgba(255,255,255,.85); box-shadow:0 4px 6px rgba(90,150,190,.35)}
+  .product{flex:1; text-align:center; text-decoration:none; color:var(--ink);
+    transition:transform .15s}
+  .product:hover{transform:translateY(-4px) rotate(-1deg)}
+  .product .item{display:flex; align-items:center; justify-content:center; margin:0 auto;
+    font-size:1.9rem; filter:drop-shadow(0 5px 4px rgba(40,70,100,.35))}
+  .product .tag{display:inline-block; margin-top:5px; background:var(--paper);
+    border:1.5px dashed #b09a6a; border-radius:4px; padding:2px 7px;
+    font-size:.74rem; font-weight:700; transform:rotate(-1.5deg)}
+  .product small{display:block; font-size:.68rem; color:#40657c; margin-top:2px}
+  .drawers{display:flex; gap:10px; margin-top:auto}
+  .drawer{flex:1; text-align:center; text-decoration:none; color:var(--ink); font-weight:800;
+    background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(210,238,250,.75));
+    border:2px solid rgba(130,185,215,.8); border-radius:10px; padding:12px 6px 10px;
+    box-shadow:inset 0 -6px 10px rgba(120,180,215,.35)}
+  .drawer::before{content:""; display:block; width:44px; height:6px; margin:0 auto 7px;
+    border-radius:99px; background:#7fb6d4}
+  .drawer:hover{background:#fff}
+
+  /* portes */
+  .door{position:absolute; left:0; right:0; z-index:3; transform-origin:left center;
+    transform-style:preserve-3d; transition:transform .9s cubic-bezier(.3,.7,.3,1)}
+  .door.freezer{top:0; height:27.5%}
+  .door.main{top:27.5%; bottom:0}
+  .fridge.open-freezer .door.freezer{transform:rotateY(-104deg)}
+  .fridge.open-main .door.main{transform:rotateY(-108deg)}
+  .face{position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    border-radius:22px 22px 14px 14px; overflow:hidden}
+  .door.main .face{border-radius:14px 14px 18px 18px}
+  .front{
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.10) 0 2px, rgba(0,0,0,.05) 2px 4px),
+      linear-gradient(100deg,#a7b0b8,#ccd3d9 20%,#b4bec6 48%,#d8dee3 72%,#a3adb6);
+    box-shadow:inset 0 0 0 2px rgba(90,105,120,.35), inset -14px 0 24px rgba(70,85,100,.25),
+               inset 10px 0 18px rgba(255,255,255,.35)}
+  .inner{transform:rotateY(180deg); background:linear-gradient(180deg,#f2fafd,#d9f0fa);
+    box-shadow:inset 0 0 0 3px rgba(140,190,220,.6); padding:16px}
+  .inner h3{font-size:.78rem; letter-spacing:.2em; color:#2c6e91; margin-bottom:10px}
+  .bins{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .bin{background:rgba(255,255,255,.8); border:2px solid rgba(130,185,215,.75);
+    border-radius:10px; padding:9px 10px; font-weight:800; font-size:.9rem;
+    box-shadow:inset 0 -8px 12px rgba(120,180,215,.3)}
+  .bin small{display:block; font-weight:600; font-size:.72rem; color:#40657c}
+
+  /* poignée à droite, on tire vers la gauche */
+  .handle{position:absolute; right:16px; width:14px; border-radius:99px; cursor:grab; z-index:5;
+    background:linear-gradient(90deg,#6f7a84,#c9d1d8 45%,#79838d);
+    box-shadow:2px 3px 6px rgba(30,45,60,.45), inset 0 0 0 1.5px rgba(60,75,90,.5);
+    border:none; padding:0; touch-action:none}
+  .handle:active{cursor:grabbing}
+  .door.freezer .handle{bottom:18px; height:64px}
+  .door.main .handle{top:18px; height:120px}
+  .handle:focus-visible{outline:3px solid var(--accent); outline-offset:3px}
+  .pull-hint{position:absolute; right:38px; z-index:5; font-weight:800; font-size:.8rem;
+    color:#33404e; background:rgba(255,253,244,.9); border:1.5px solid var(--ink);
+    border-radius:999px; padding:3px 10px; transform:rotate(-3deg); pointer-events:none;
+    animation:nudge 1.8s ease-in-out infinite}
+  .door.main .pull-hint{top:56px}
+  @keyframes nudge{0%,100%{transform:rotate(-3deg) translateX(0)}50%{transform:rotate(-3deg) translateX(-7px)}}
+  .fridge.open-main .pull-hint{display:none}
+
+  /* papiers, magnets, stickers sur les portes */
+  .paper{position:absolute; background:var(--paper); color:var(--ink);
+    box-shadow:2px 4px 10px rgba(30,45,60,.35); padding:14px 16px;
+    background-image:repeating-linear-gradient(180deg,transparent 0 23px,rgba(110,160,220,.35) 23px 24px)}
+  .paper.main-note{left:7%; top:9%; width:62%; transform:rotate(-2deg)}
+  .paper.main-note .name{font-family:"Segoe Print","Comic Sans MS",cursive;
+    font-size:2.5rem; font-weight:700; line-height:1}
+  .paper.main-note .role{font-weight:800; margin-top:4px}
+  .paper.main-note .sub{font-size:.86rem; color:#46536a; margin-top:3px; line-height:1.4}
+  .postit{position:absolute; background:var(--yellow); color:#4a3b00; font-weight:800;
+    padding:10px 12px; box-shadow:2px 4px 8px rgba(30,45,60,.3); transform:rotate(3deg);
+    font-family:"Segoe Print","Comic Sans MS",cursive; font-size:.95rem; line-height:1.3}
+  .postit.stage{left:9%; bottom:12%; width:44%}
+  .ticket{position:absolute; background:#fff; border:1.5px dashed #999; padding:7px 10px;
+    font-size:.78rem; font-weight:700; box-shadow:2px 3px 7px rgba(30,45,60,.28)}
+  .ticket.t1{right:16%; top:34%; transform:rotate(4deg); background:#ffe3ec}
+  .ticket.t2{left:12%; top:56%; transform:rotate(-4deg); background:#e2f3e4}
+  .magnet{position:absolute; display:flex; align-items:center; justify-content:center;
+    border-radius:50%; font-weight:900; color:#fff; z-index:4;
+    box-shadow:2px 3px 6px rgba(30,45,60,.4), inset -3px -4px 6px rgba(0,0,0,.25),
+               inset 3px 4px 6px rgba(255,255,255,.45)}
+  .m-seoul{right:14%; top:10%; width:58px; height:58px; background:var(--blue); font-size:1.5rem}
+  .m-seoul small{position:absolute; bottom:-15px; color:#33404e; font-size:.62rem; letter-spacing:.08em}
+  .m-e{left:5%; top:6%; width:34px; height:34px; background:var(--accent); transform:rotate(-8deg)}
+  .m-n{left:16%; top:3%; width:30px; height:30px; background:var(--green); transform:rotate(6deg)}
+  .m-z{right:30%; bottom:7%; width:32px; height:32px; background:var(--pink); transform:rotate(-5deg)}
+  .m-o{right:19%; bottom:15%; width:30px; height:30px; background:#ffb703; transform:rotate(9deg)}
+  .sticker{position:absolute; font-weight:900; font-size:.8rem; padding:5px 11px; z-index:4;
+    border:2.5px solid #fff; border-radius:999px; box-shadow:2px 3px 6px rgba(30,45,60,.35)}
+  .s-html{left:8%; top:40%; background:#ff6b35; color:#fff; transform:rotate(-6deg)}
+  .s-css{left:26%; top:46%; background:#2f80ed; color:#fff; transform:rotate(4deg)}
+  .s-js{left:12%; top:72%; background:#f7df1e; color:#222; transform:rotate(-3deg)}
+  .s-ia{right:17%; top:52%; background:#7b2ff7; color:#fff; transform:rotate(7deg)}
+  .freezer-note{position:absolute; left:8%; top:16%; transform:rotate(-2deg);
+    font-family:"Segoe Print","Comic Sans MS",cursive; font-size:1.25rem; font-weight:700}
+  .freezer-note small{display:block; font-family:inherit; font-size:.82rem; color:#46536a}
+
+  @media (max-width:760px){
+    main{padding-top:14px; gap:10px}
+    .panel{max-width:92vw; text-align:center}
+    .controls{justify-content:center}
+    .fridge{height:min(68dvh,640px)}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .door{transition:none} .pull-hint{animation:none} .fridge.open-main .vapor{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="floor" aria-hidden="true"></div>
+<main>
+  <section class="panel">
+    <h1>Enzo<span>.</span><br>Portfolio frigo</h1>
+    <p>Développeur front-end &amp; IA, BUT MMI à l'IUT de Dijon. Mes projets ne sont pas dans une grille de cartes : ils sont au frais, sur les étagères.</p>
+    <p class="hint">👉 Poignée à droite, tire vers la gauche.</p>
+    <div class="controls">
+      <button class="primary" id="btn-main" type="button">Ouvrir les projets</button>
+      <button id="btn-freezer" type="button">Ouvrir le profil</button>
+      <button id="btn-close" type="button">Tout fermer</button>
+      <a href="mailto:gauthier_enzo@icloud.com">Me contacter</a>
+    </div>
+  </section>
+
+  <div class="fridge-wrap">
+    <div class="fridge" id="fridge" aria-label="Réfrigérateur portfolio d'Enzo">
+      <!-- intérieur -->
+      <div class="cavity">
+        <div class="light" aria-hidden="true"></div>
+        <div class="vapor" aria-hidden="true"></div>
+
+        <section class="freezer-inside" aria-label="Profil">
+          <h2>PROFILE — CONGÉLATEUR</h2>
+          <p>Front-end &amp; IA, interfaces claires et accessibles en HTML, CSS et JavaScript.</p>
+          <ul>
+            <li>BUT MMI · Dijon</li>
+            <li>Bac STI2D · Auxerre</li>
+            <li>Semestre à Hallym · Corée</li>
+            <li>Anglais au quotidien</li>
+          </ul>
+        </section>
+
+        <section class="main-inside" aria-label="Projets">
+          <h2>PROJETS — ÉTAGÈRES</h2>
+          <div class="shelf">
+            <a class="product" href="https://drkumassan.github.io/Jaatelo/" target="_blank" rel="noopener">
+              <span class="item" aria-hidden="true">🍦</span>
+              <span class="tag">Jäätelö</span><small>site + charte graphique</small>
+            </a>
+            <span class="product">
+              <span class="item" aria-hidden="true">👕</span>
+              <span class="tag">KUROGANE</span><small>marque de vêtements, en cours</small>
+            </span>
+            <a class="product" href="https://drkumassan.github.io/EnzFolio/" target="_blank" rel="noopener">
+              <span class="item" aria-hidden="true">🧃</span>
+              <span class="tag">EnzFolio</span><small>le portfolio d'avant</small>
+            </a>
+          </div>
+          <div class="shelf">
+            <span class="product">
+              <span class="item" aria-hidden="true">🥛</span>
+              <span class="tag">Todo List</span><small>JavaScript + localStorage</small>
+            </span>
+            <span class="product">
+              <span class="item" aria-hidden="true">🥗</span>
+              <span class="tag">Journal de nutrition</span><small>suivi alimentaire JS</small>
+            </span>
+            <span class="product">
+              <span class="item" aria-hidden="true">🧀</span>
+              <span class="tag">Bientôt</span><small>prochain projet au frais</small>
+            </span>
+          </div>
+          <div class="drawers">
+            <a class="drawer" href="mailto:gauthier_enzo@icloud.com?subject=CV%20Enzo">CV</a>
+            <a class="drawer" href="mailto:gauthier_enzo@icloud.com">Contact</a>
+          </div>
+        </section>
+      </div>
+
+      <!-- porte congélateur : profil -->
+      <div class="door freezer" id="door-freezer">
+        <div class="face front">
+          <p class="freezer-note">Profile<small>ouvre, c'est frais ↓</small></p>
+          <span class="magnet m-e" aria-hidden="true">E</span>
+          <span class="magnet m-n" aria-hidden="true">N</span>
+          <button class="handle" type="button" data-door="freezer"
+                  aria-label="Poignée du congélateur, à droite : tirer vers la gauche pour ouvrir le profil"></button>
+        </div>
+        <div class="face inner">
+          <h3>PARCOURS</h3>
+          <div class="bins">
+            <div class="bin">Dijon<small>BUT MMI, IUT</small></div>
+            <div class="bin">Auxerre<small>Bac STI2D, 2025</small></div>
+            <div class="bin">Chuncheon<small>Hallym, Corée du Sud</small></div>
+            <div class="bin">Objectif<small>stage dev web</small></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- grande porte : projets -->
+      <div class="door main" id="door-main">
+        <div class="face front">
+          <div class="paper main-note">
+            <p class="name">ENZO</p>
+            <p class="role">Développeur front-end &amp; IA</p>
+            <p class="sub">Je conçois des interfaces qui ne ressemblent pas à des templates.</p>
+          </div>
+          <span class="magnet m-seoul" aria-hidden="true">🗼<small>SÉOUL</small></span>
+          <span class="sticker s-html" aria-hidden="true">HTML</span>
+          <span class="sticker s-css" aria-hidden="true">CSS</span>
+          <span class="sticker s-js" aria-hidden="true">JavaScript</span>
+          <span class="sticker s-ia" aria-hidden="true">IA</span>
+          <span class="ticket t1" aria-hidden="true">🎟 PROJETS →</span>
+          <span class="ticket t2" aria-hidden="true">100% fait maison</span>
+          <p class="postit stage">Dispo pour un stage dev web !</p>
+          <span class="magnet m-z" aria-hidden="true">Z</span>
+          <span class="magnet m-o" aria-hidden="true">O</span>
+          <span class="pull-hint" aria-hidden="true">← tire</span>
+          <button class="handle" type="button" data-door="main"
+                  aria-label="Poignée à droite : tirer vers la gauche pour ouvrir les projets"></button>
+        </div>
+        <div class="face inner">
+          <h3>COMPÉTENCES — BACS DE PORTE</h3>
+          <div class="bins">
+            <div class="bin">HTML / CSS<small>responsive, accessibilité</small></div>
+            <div class="bin">JavaScript<small>interactions, localStorage</small></div>
+            <div class="bin">Figma<small>maquettes, prototypes</small></div>
+            <div class="bin">IA<small>outils &amp; intégration</small></div>
+            <div class="bin">Git &amp; GitHub<small>versionner, publier</small></div>
+            <div class="bin">WordPress<small>débutant</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const fridge = document.getElementById('fridge');
+  const toggle = (which, force) => {
+    const cls = which === 'main' ? 'open-main' : 'open-freezer';
+    fridge.classList.toggle(cls, force);
+    syncButtons();
+  };
+  const btnMain = document.getElementById('btn-main');
+  const btnFreezer = document.getElementById('btn-freezer');
+  function syncButtons(){
+    btnMain.textContent = fridge.classList.contains('open-main') ? 'Fermer les projets' : 'Ouvrir les projets';
+    btnFreezer.textContent = fridge.classList.contains('open-freezer') ? 'Fermer le profil' : 'Ouvrir le profil';
+  }
+  btnMain.addEventListener('click', () => toggle('main'));
+  btnFreezer.addEventListener('click', () => toggle('freezer'));
+  document.getElementById('btn-close').addEventListener('click', () => {
+    fridge.classList.remove('open-main', 'open-freezer'); syncButtons();
+  });
+
+  // Poignée à droite : on tire vers la gauche pour ouvrir, vers la droite pour fermer.
+  document.querySelectorAll('.handle').forEach(handle => {
+    const which = handle.dataset.door;
+    let startX = null, dragged = false;
+    handle.addEventListener('pointerdown', e => {
+      startX = e.clientX; dragged = false;
+      handle.setPointerCapture(e.pointerId);
+    });
+    handle.addEventListener('pointermove', e => {
+      if (startX === null) return;
+      const dx = e.clientX - startX;
+      if (dx < -45) { toggle(which, true); dragged = true; startX = null; }
+      else if (dx > 45) { toggle(which, false); dragged = true; startX = null; }
+    });
+    handle.addEventListener('pointerup', () => {
+      if (startX !== null && !dragged) toggle(which); // simple clic = bascule
+      startX = null;
+    });
+    handle.addEventListener('pointercancel', () => { startX = null; });
+  });
+</script>
+</body>
+</html>
